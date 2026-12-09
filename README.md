@@ -1,6 +1,6 @@
 # ANnet
 
-[![R-CMD-check](https://github.com/artessen/ANnet/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/artessen/ANnet/actions/workflows/R-CMD-check.yaml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25011112.svg)](https://doi.org/10.5281/zenodo.25011112)
+[![R-CMD-check](https://github.com/artessen/ANnet/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/artessen/ANnet/actions/workflows/R-CMD-check.yaml) [![DOI](https://zenodo.org/badge/github/1489836585.svg)](https://doi.org/10.5281/zenodo.25011111)
 
 ANnet is a from-scratch implementation of feed-forward multilayer perceptron (MLP) neural networks in base R. Networks are trained by back-propagation with the Levenberg-Marquardt algorithm (exact Jacobian) or Steepest-Descent, with validation-based early stopping, repeated training attempts from random initial weights, cross-validation schemes and ensembles. It was written for streamflow forecasting and supports the model types common in hydrological applications.
 

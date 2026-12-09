@@ -69,20 +69,30 @@ fANnetSim = function(ANnet, Input, Target) {
   # Simulating every network -----------------------------------------------
   res = lapply(ANnet, function(ens) {
     lapply(ens, function(net) {
-      sp = slot(net, "ModelSpecifications");
-      dn = slot(net, "DataNormalisation");
-      Xn = if (dn$NormalisationCheck) fNorm(X, dn$NormalisationMethod, dn$InputStatistics) else X;
-      Bias = fSplitDataset(array(sp$BiasFactor, dim=c(NROW(Xn), 1)), splitFactor);
-      Y = fFeedforward(fSplitDataset(Xn, splitFactor), splitFactor,
-                       sp$ActFunctionName, sp$ActFunctionPrmA, sp$ActFunctionPrmB,
-                       slot(net, "Weights")$W, Bias)$Y$o$cal;
-      if (dn$NormalisationCheck) {
-        Y = fNormInv(Y, dn$NormalisationMethod, dn$TargetStatistics);
-      }
+      Y = fSimNet(net, X);
       dimnames(Y) = list(as.character(Index), tNames);
       Y
     })
   });
   return(res)
+}
+# ==============================================================================
+
+# Feedforward of one network on a (delayed) input matrix, in original units ---
+fSimNet = function(net, X) {
+  sp = slot(net, "ModelSpecifications");
+  dn = slot(net, "DataNormalisation");
+  splitFactor = c(1, 0, 0);
+  X  = as.matrix(X);
+  Xn = if (dn$NormalisationCheck) fNorm(X, dn$NormalisationMethod, dn$InputStatistics) else X;
+  Bias = fSplitDataset(array(sp$BiasFactor, dim=c(NROW(Xn), 1)), splitFactor);
+  Y = fFeedforward(fSplitDataset(Xn, splitFactor), splitFactor,
+                   sp$ActFunctionName, sp$ActFunctionPrmA, sp$ActFunctionPrmB,
+                   slot(net, "Weights")$W, Bias)$Y$o$cal;
+  if (dn$NormalisationCheck) {
+    Y = fNormInv(Y, dn$NormalisationMethod, dn$TargetStatistics);
+  }
+  colnames(Y) = colnames(slot(net, "Database")$Target);
+  return(Y)
 }
 # ==============================================================================

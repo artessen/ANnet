@@ -25,7 +25,7 @@ holds the bias weights).}
 
 \item{\code{TrainingResults}}{list with the best \code{epoch}, the per-epoch RMSE in
 normalised units (\code{RMSEepoch}, rows: training, validation, test) and the
-metrics MAE, MBE, R, R2, NSE, PBIAS, RMSE (rows: training, validation,
+metrics MAE, MBE, R, R2, NSE, KGE, PBIAS, RMSE (rows: training, validation,
 test; columns: outputs). Metrics of an empty dataset are \code{NA}.}
 }}
 

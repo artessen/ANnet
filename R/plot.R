@@ -73,7 +73,7 @@ fWriteResults = function(ANnet) {
       for (s in 1:3) {
         if (is.na(avg("RMSE", s, m))) { next; }
         message("  ", toupper(fDatasets[s]), ":");
-        for (metric in c("R", "R2", "NSE", "PBIAS", "RMSE")) {
+        for (metric in intersect(c("R", "R2", "NSE", "KGE", "PBIAS", "RMSE"), names(tr[[1]]))) {
           message(sprintf("    %-11s %s", paste0(metric, ":"), sprintf("% .3f", avg(metric, s, m))));
         }
       }

@@ -10,6 +10,7 @@
 \alias{fRMSE}
 \alias{fNSE}
 \alias{fPBIAS}
+\alias{fKGE}
 \title{Efficiency criteria}
 \usage{
 fR(O, X)
@@ -27,6 +28,8 @@ fRMSE(O, X)
 fNSE(O, X)
 
 fPBIAS(O, X)
+
+fKGE(O, X)
 }
 \arguments{
 \item{O}{observed values (vector or matrix).}
@@ -51,9 +54,19 @@ empty input (zero rows) are \code{NA}.
 \item \code{fNSE}: Nash-Sutcliffe efficiency.
 \item \code{fPBIAS}: percent bias, \code{100 * sum(O - X) / sum(O)} (positive means
 underestimation).
+\item \code{fKGE}: Kling-Gupta efficiency (Gupta et al., 2009),
+\code{1 - sqrt((r - 1)^2 + (alpha - 1)^2 + (beta - 1)^2)} with \code{r} the Pearson
+correlation, \code{alpha = sd(X)/sd(O)} and \code{beta = mean(X)/mean(O)}. Ranges
+from -Inf to 1. \code{beta} is undefined for observations with zero mean.
 }
 }
 \examples{
 o = c(1, 2, 3, 4); s = c(1.1, 1.9, 3.2, 3.9)
-fNSE(o, s); fRMSE(o, s); fPBIAS(o, s)
+fNSE(o, s); fKGE(o, s); fRMSE(o, s); fPBIAS(o, s)
+}
+\references{
+Gupta, H. V., Kling, H., Yilmaz, K. K., Martinez, G. F. (2009).
+Decomposition of the mean squared error and NSE performance criteria:
+Implications for improving hydrological modelling. Journal of Hydrology,
+377, 80-91. \doi{10.1016/j.jhydrol.2009.08.003}
 }

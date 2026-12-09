@@ -1,3 +1,12 @@
+# ANnet 1.2.0
+
+## New features
+
+- `fANnetForecast()`: closed-loop (recursive) multi-step forecasting for NAR and NARX models, for any lead time. Each ensemble member produces its own trajectory from its own predictions.
+- `fANnetImportance()` and `fPlotImportance()`: permutation feature importance (Breiman, 2001) on the test, validation or training set, with RMSE, NSE or KGE as the loss, and the lags of each variable grouped by default.
+- `fKGE()`: Kling-Gupta efficiency (Gupta et al., 2009), now also reported in `TrainingResults` and by `fWriteResults()`.
+- `Weight.Decay` argument of `ANnet()`: L2 regularisation in both Levenberg-Marquardt and Steepest-Descent, minimising `(1 - g) * mean(e^2) + g * mean(w^2)`. The default 0 reproduces version 1.1.0 exactly.
+
 # ANnet 1.1.0
 
 First public release: the 2019 code, reviewed, corrected and packaged as an installable R package with tests.

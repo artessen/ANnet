@@ -40,7 +40,18 @@ net$ens1$net1@TrainingResults$NSE                    # rows: Training, Validatio
 sim = fANnetSim(net, d$Input)                        # simulate with new data
 ```
 
-A NARX forecasting example with an ensemble is in [`inst/examples/example_NARX.R`](inst/examples/example_NARX.R). See `?ANnet` for every argument.
+A NARX example with an ensemble, a closed-loop multi-step forecast and permutation importance is in [`inst/examples/example_NARX.R`](inst/examples/example_NARX.R). See `?ANnet` for every argument.
+
+## Main functions
+
+| Function | Purpose |
+|---|---|
+| `ANnet()` | Train networks (optionally with `Weight.Decay` L2 regularisation) |
+| `fANnetSim()` | One-step-ahead (open-loop) simulation on new data |
+| `fANnetForecast()` | Closed-loop multi-step forecast for NAR/NARX models |
+| `fANnetImportance()`, `fPlotImportance()` | Permutation feature importance |
+| `fR()`, `fR2()`, `fNSE()`, `fKGE()`, `fPBIAS()`, `fRMSE()`, `fMAE()`, `fMBE()` | Efficiency criteria |
+| `fWriteResults()`, `fPlotScatter()`, `fPlotPattern()`, `fPlotErrorHistogram()`, `fPlotRMSE()` | Reporting |
 
 ## Structure of the result
 
@@ -52,7 +63,7 @@ A NARX forecasting example with an ensemble is in [`inst/examples/example_NARX.R
 | `ModelSpecifications` | model type, layers, neurons, activation functions, delays, lead time, split, bias factor |
 | `DataNormalisation` | method and the input and target statistics |
 | `Weights` | `W`, one matrix per layer, bias weights in the last row |
-| `TrainingResults` | best epoch, per-epoch normalised RMSE, and MAE, MBE, R, R2, NSE, PBIAS, RMSE |
+| `TrainingResults` | best epoch, per-epoch normalised RMSE, and MAE, MBE, R, R2, NSE, KGE, PBIAS, RMSE |
 
 ## Methodological notes
 
@@ -60,7 +71,9 @@ A NARX forecasting example with an ensemble is in [`inst/examples/example_NARX.R
 - **Early stopping and selection.** Training stops after 6 consecutive epochs without improvement of the validation RMSE, and the best of `Max.Training.Attempts` attempts is chosen on validation RMSE. The test set is never used for any choice.
 - **Normalisation** statistics are computed on the training subset only.
 - **Scaling.** Levenberg-Marquardt builds a dense Jacobian of size (samples × outputs) × weights, so it is best suited to networks with up to a few hundred weights and datasets up to some tens of thousands of rows.
-- **Not implemented** (arguments are reserved and raise an error or a warning): closed-loop training and multi-step closed-loop simulation for NAR/NARX, online training, and input reduction by autoencoder.
+- **Closed loop.** Training is always open loop (observed lags as inputs). Closed-loop operation is available at forecast time through `fANnetForecast()`, where errors accumulate along the horizon.
+- **Permutation importance** underestimates the importance of inputs that are strongly correlated with other inputs (successive lags, for instance). Lags of a variable are therefore permuted together by default.
+- **Not implemented** (arguments are reserved and raise an error or a warning): closed-loop training, online training, and input reduction by autoencoder.
 
 ## Differences from the thesis version
 

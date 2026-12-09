@@ -49,6 +49,11 @@
 #' @param Dataset.Split.Factor fractions of training, validation and test
 #'   data, summing to 1. Default `c(0.70, 0.15, 0.15)`.
 #' @param Bias.Factor value of the bias input, between -1 and 1. Default 1.
+#' @param Weight.Decay regularisation ratio `g` in `[0, 1)`. Training minimises
+#'   `(1 - g) * mean(e^2) + g * mean(w^2)` over the training set, with `e` the
+#'   errors (normalised units) and `w` all weights including biases. Default 0
+#'   (no regularisation). Values around 0.01 to 0.1 shrink the weights and
+#'   reduce over-fitting on small datasets.
 #' @param Cross.Validation `"NA"` (default: one sequential split, first rows
 #'   for training, as appropriate for time series), `"k-random"` (k random
 #'   splits), `"k-fold"` (k rotations of the sequence by n/k rows) or
@@ -98,6 +103,7 @@ ANnet = function(Input, Target,
                  Training.Mode = "Batch",
                  Dataset.Split.Factor = c(0.70, 0.15, 0.15),
                  Bias.Factor = 1.0,
+                 Weight.Decay = 0,
                  Cross.Validation = "NA",
                  k.Cross.Validation = NULL,
                  Max.Training.Attempts = 1L,
@@ -249,6 +255,9 @@ ANnet = function(Input, Target,
     stop("Dataset.Split.Factor must be c(train, validation, test), each >= 0, summing to 1");
   }
   if (Bias.Factor < -1 || Bias.Factor > 1) { stop("Bias.Factor must be between -1 and 1"); }
+  if (!is.numeric(Weight.Decay) || length(Weight.Decay) != 1 || Weight.Decay < 0 || Weight.Decay >= 1) {
+    stop("Weight.Decay must be a number in [0, 1)");
+  }
   if (!(Cross.Validation %in% c("NA", "k-random", "k-fold", "leave-k-out"))) {
     stop("Cross.Validation must be 'NA', 'k-random', 'k-fold' or 'leave-k-out'");
   }
@@ -311,7 +320,7 @@ ANnet = function(Input, Target,
                   ActFun.Names, ActFun.Parameter.a, ActFun.Parameter.b,
                   Training.Function, Training.Mode,
                   Dataset.Split.Factor, Cross.Validation,
-                  Bias.Factor, Max.Training.Epochs)
+                  Bias.Factor, Max.Training.Epochs, Weight.Decay)
   }
   ANnetList = vector("list", Ensemble.Objects);
   names(ANnetList) = paste("ens", seq_len(Ensemble.Objects), sep="");
@@ -331,7 +340,7 @@ ANnet = function(Input, Target,
                                     ActFun.Names, ActFun.Parameter.a, ActFun.Parameter.b,
                                     Training.Function, Training.Mode,
                                     Dataset.Split.Factor, Cross.Validation,
-                                    Bias.Factor, Max.Training.Epochs);
+                                    Bias.Factor, Max.Training.Epochs, Weight.Decay);
         progressCount = progressCount + Max.Training.Attempts;
         if (Print.Results) { setTxtProgressBar(progressBar, progressCount); }
       } else {

@@ -18,6 +18,15 @@
 #' * `fNSE`: Nash-Sutcliffe efficiency.
 #' * `fPBIAS`: percent bias, `100 * sum(O - X) / sum(O)` (positive means
 #'   underestimation).
+#' * `fKGE`: Kling-Gupta efficiency (Gupta et al., 2009),
+#'   `1 - sqrt((r - 1)^2 + (alpha - 1)^2 + (beta - 1)^2)` with `r` the Pearson
+#'   correlation, `alpha = sd(X)/sd(O)` and `beta = mean(X)/mean(O)`. Ranges
+#'   from -Inf to 1. `beta` is undefined for observations with zero mean.
+#'
+#' @references Gupta, H. V., Kling, H., Yilmaz, K. K., Martinez, G. F. (2009).
+#'   Decomposition of the mean squared error and NSE performance criteria:
+#'   Implications for improving hydrological modelling. Journal of Hydrology,
+#'   377, 80-91. \doi{10.1016/j.jhydrol.2009.08.003}
 #'
 #' @param O observed values (vector or matrix).
 #' @param X simulated values, same dimensions as `O`.
@@ -25,7 +34,7 @@
 #' @name efficiency
 #' @examples
 #' o = c(1, 2, 3, 4); s = c(1.1, 1.9, 3.2, 3.9)
-#' fNSE(o, s); fRMSE(o, s); fPBIAS(o, s)
+#' fNSE(o, s); fKGE(o, s); fRMSE(o, s); fPBIAS(o, s)
 NULL
 
 fEmpty = function(O, v) { if (NROW(O) == 0) { v[] = NA_real_ }; v[is.nan(v)] = NA_real_; v }
@@ -74,4 +83,14 @@ fNSE = function(O, X) {
 fPBIAS = function(O, X) {
   O = as.matrix(O); X = as.matrix(X);
   return(fEmpty(O, colSums((O-X)*100)/colSums(O)))
+}
+#' @rdname efficiency
+#' @export
+fKGE = function(O, X) {
+  O = as.matrix(O); X = as.matrix(X);
+  if (NROW(O) < 2) { return(rep(NA_real_, NCOL(O))) }
+  r     = fR(O, X);
+  alpha = apply(X, 2, stats::sd) / apply(O, 2, stats::sd);
+  beta  = colMeans(X) / colMeans(O);
+  return(fEmpty(O, 1 - sqrt((r-1)^2 + (alpha-1)^2 + (beta-1)^2)))
 }

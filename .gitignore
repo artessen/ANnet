@@ -1,0 +1,8 @@
+.Rhistory
+.RData
+.Rproj.user
+*.Rproj
+*.tar.gz
+ANnet.Rcheck/
+net.RData
+Plots-ANnet-*.png

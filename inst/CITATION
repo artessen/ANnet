@@ -1,0 +1,16 @@
+bibentry(
+  bibtype = "Manual",
+  title   = "ANnet: Multilayer Perceptron Neural Networks for Hydrological and Environmental Modelling",
+  author  = person("Arthur", "Hrast Essenfelder"),
+  year    = "2026",
+  note    = "R package version 1.1.0",
+  url     = "https://github.com/artessen/ANnet"
+)
+bibentry(
+  bibtype = "PhdThesis",
+  title   = "Climate Change and Watershed Planning: Understanding the Related Impacts and Risks",
+  author  = person("Arthur", "Hrast Essenfelder"),
+  school  = "Università Ca' Foscari Venezia",
+  year    = "2017",
+  note    = "PhD Programme in Science and Management of Climate Change"
+)

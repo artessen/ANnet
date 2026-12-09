@@ -3,7 +3,7 @@ bibentry(
   title   = "ANnet: Multilayer Perceptron Neural Networks for Hydrological and Environmental Modelling",
   author  = person("Arthur", "Hrast Essenfelder"),
   year    = "2026",
-  note    = "R package version 1.2.0",
+  note    = "R package version 1.2.1",
   url     = "https://github.com/artessen/ANnet",
   doi     = "10.5281/zenodo.25011111"
 )

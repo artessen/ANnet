@@ -1,4 +1,4 @@
-# ANnet (development version)
+# ANnet 1.2.1
 
 - `fPlotRMSE()` draws the mean RMSE per dataset as a line over the range band, on a logarithmic axis by default (`Log.Scale`).
 - `fPlotErrorHistogram()` chooses the number of bins from the number of points instead of a fixed 64.

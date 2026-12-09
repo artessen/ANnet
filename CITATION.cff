@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: "Hrast Essenfelder"
     given-names: "Arthur"
-version: 1.2.0
+version: 1.2.1
 date-released: 2026-12-09
 license: GPL-3.0-or-later
 doi: 10.5281/zenodo.25011111

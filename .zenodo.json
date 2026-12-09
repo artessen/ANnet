@@ -1,0 +1,8 @@
+{
+  "title": "ANnet: Multilayer Perceptron Neural Networks for Hydrological and Environmental Modelling",
+  "upload_type": "software",
+  "description": "A from-scratch implementation of feed-forward multilayer perceptron neural networks in base R, trained by back-propagation with the Levenberg-Marquardt or Steepest-Descent algorithms, with early stopping, cross-validation and ensembles. Supports input-output, NAR and NARX model types for forecasting. Originally developed for the PhD thesis 'Climate Change and Watershed Planning: Understanding the Related Impacts and Risks' (Ca' Foscari University of Venice, 2017).",
+  "creators": [{"name": "Hrast Essenfelder, Arthur"}],
+  "license": "GPL-3.0-or-later",
+  "keywords": ["neural networks", "multilayer perceptron", "Levenberg-Marquardt", "NARX", "hydrological forecasting", "R"]
+}

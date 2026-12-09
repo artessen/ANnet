@@ -164,7 +164,7 @@ fOutputError = function(Ff, Ot) {
 # ==============================================================================
 
 # Backpropagation step Function ================================================
-fBackpropagation = function(X,Ff,trFun,u,Eo,W,B) {
+fBackpropagation = function(X,Ff,trFun,u,Eo,W,B,lambda=0) {
   i = NROW(W[[1]])-1;
   h = as.numeric(sapply(W, NCOL)[-length(W)]);
   j = NCOL(W$o);
@@ -172,22 +172,23 @@ fBackpropagation = function(X,Ff,trFun,u,Eo,W,B) {
   if (trFun == "Levenberg-Marquardt") {
     E  = as.vector(Eo$cal);                          # Error vector
     J  = fJacobian(i,h,j,k,X,Ff,W,B);                # Jacobian matrix
-    H  = crossprod(J) + u*diag(NCOL(J));             # ~ Hessian matrix
-    dW = -chol2inv(chol(H)) %*% crossprod(J, E);     # deltaW as vector
+    w  = unlist(lapply(rev(W), as.vector));          # weights, J column order
+    H  = crossprod(J) + (u+lambda)*diag(NCOL(J));    # ~ Hessian matrix
+    dW = -chol2inv(chol(H)) %*% (crossprod(J, E) + lambda*w); # deltaW as vector
     dW = fConvertdW(i, h, j, dW);                    # deltaW as list
   } else if (trFun == "Steepest-Descent") {
     alp = 1./(u*k);                                  # Learning rate
-    dW  = fdeltaSD(X,Ff,W,B,Eo$cal,alp);             # deltaW as list
+    dW  = fdeltaSD(X,Ff,W,B,Eo$cal,alp,lambda);      # deltaW as list
   }
   return(dW)
 }
 # ==============================================================================
 
 # Steepest-Descent weight corrections ==========================================
-# Gradient of 0.5*SSE: delta_L = E * f'_L ;
+# Minus the gradient of 0.5*SSE + 0.5*lambda*sum(W^2): delta_L = E * f'_L ;
 #   delta_l = (delta_{l+1} %*% t(W_{l+1} without bias row)) * f'_l ;
-#   dW_l = alp * t(inputs_l with bias) %*% delta_l
-fdeltaSD = function(X,Ff,W,B,E,alp) {
+#   dW_l = alp * (t(inputs_l with bias) %*% delta_l - lambda * W_l)
+fdeltaSD = function(X,Ff,W,B,E,alp,lambda=0) {
   nL = length(W);
   delta = vector("list", nL);
   dW    = vector("list", nL);
@@ -199,7 +200,7 @@ fdeltaSD = function(X,Ff,W,B,E,alp) {
       delta[[l]] = (delta[[l+1]] %*% t(Wn)) * S;
     }
     I = if (l == 1) cbind(X$cal, B$cal) else cbind(Ff$Y[[l-1]]$cal, B$cal);
-    dW[[l]] = alp * crossprod(I, delta[[l]]);
+    dW[[l]] = alp * (crossprod(I, delta[[l]]) - lambda * W[[l]]);
   }
   names(dW) = names(W);
   return(dW)

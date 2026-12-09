@@ -13,7 +13,7 @@
 #'   holds the bias weights).
 #' @slot TrainingResults list with the best `epoch`, the per-epoch RMSE in
 #'   normalised units (`RMSEepoch`, rows: training, validation, test) and the
-#'   metrics MAE, MBE, R, R2, NSE, PBIAS, RMSE (rows: training, validation,
+#'   metrics MAE, MBE, R, R2, NSE, KGE, PBIAS, RMSE (rows: training, validation,
 #'   test; columns: outputs). Metrics of an empty dataset are `NA`.
 #' @export
 setClass("ANnet", slots = c(Database            = "list",

@@ -1,13 +1,22 @@
-# NARX forecasting model with a lead time of 1 step on a synthetic time series
+# NARX model on a synthetic time series: training, one-step-ahead simulation,
+# closed-loop multi-step forecast and permutation importance
 library(ANnet)
 d = ANnetSyntheticData("timeseries", n = 600, seed = 1)
-net = ANnet(Input = d$Input, Target = d$Target,
+train = 1:550
+net = ANnet(Input = d$Input[train, , drop = FALSE], Target = d$Target[train, , drop = FALSE],
             Model.Type = "NARX", Pattern.Delay = 3, Lead.Time = 1,
             Hidden.Layer.Neurons = 6, ActFun.Names = c("tanh", "linear"),
-            Ensemble.Objects = 4, Max.Training.Attempts = 4,
+            Weight.Decay = 0.01, Ensemble.Objects = 4, Max.Training.Attempts = 4,
             Max.Training.Epochs = 200, Seed = 1)
-# One-step-ahead simulation with observed lags; the last row is a forecast
-# beyond the end of the data (its row name is NROW(d$Input) + 1)
-sim = fANnetSim(net, d$Input, d$Target)
-ens = sapply(sim, function(e) e$net1[, 1])
-tail(cbind(mean = rowMeans(ens), min = apply(ens, 1, min), max = apply(ens, 1, max)))
+
+# Closed-loop forecast of the 20 steps after row 550, using the exogenous input
+fc  = fANnetForecast(net, d$Target[train, , drop = FALSE], d$Input, Horizon = 20)
+ens = sapply(fc, function(e) e$net1[, 1])
+res = data.frame(observed = d$Target$y[551:570], mean = rowMeans(ens),
+                 min = apply(ens, 1, min), max = apply(ens, 1, max))
+print(res)
+fKGE(res$observed, res$mean)
+
+# Which inputs does the network rely on?
+imp = fANnetImportance(net, n.Repeats = 10, Seed = 1)
+print(fPlotImportance(imp))

@@ -22,6 +22,7 @@ ANnet(
   Training.Mode = "Batch",
   Dataset.Split.Factor = c(0.7, 0.15, 0.15),
   Bias.Factor = 1,
+  Weight.Decay = 0,
   Cross.Validation = "NA",
   k.Cross.Validation = NULL,
   Max.Training.Attempts = 1L,
@@ -88,6 +89,12 @@ back to Steepest-Descent when the damping factor exceeds 1000),
 data, summing to 1. Default \code{c(0.70, 0.15, 0.15)}.}
 
 \item{Bias.Factor}{value of the bias input, between -1 and 1. Default 1.}
+
+\item{Weight.Decay}{regularisation ratio \code{g} in \verb{[0, 1)}. Training minimises
+\code{(1 - g) * mean(e^2) + g * mean(w^2)} over the training set, with \code{e} the
+errors (normalised units) and \code{w} all weights including biases. Default 0
+(no regularisation). Values around 0.01 to 0.1 shrink the weights and
+reduce over-fitting on small datasets.}
 
 \item{Cross.Validation}{\code{"NA"} (default: one sequential split, first rows
 for training, as appropriate for time series), \code{"k-random"} (k random

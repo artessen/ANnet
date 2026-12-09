@@ -14,7 +14,8 @@ ANnetTraining = function(trainingAttempts, id, X, Ot,
                          ActFun, a, b,
                          trFun, trMode, splitFactor, cvType,
                          Bias.Factor,
-                         epochMax) {
+                         epochMax,
+                         Weight.Decay = 0) {
 
   # Loading the input information --------------------------------------
   X  = as.matrix(X);
@@ -39,6 +40,12 @@ ANnetTraining = function(trainingAttempts, id, X, Ot,
   crit = if (NROW(X$val) > 0) 2 else 1;
   RMSEvalCheckDim = 6; # Consecutive epochs without improvement
   rmse = function(E) { if (NROW(E) == 0) NA_real_ else sqrt(mean(E^2)) };
+  # Weight decay: minimise (1-g)*mean(E^2) + g*mean(W^2), g = Weight.Decay.
+  # Rescaled by N/(1-g) this is SSE + lambda*sum(W^2), lambda = g*N/((1-g)*P)
+  nW = sum(sapply(fZeroWeights(i,h,j), length));
+  nE = NROW(X$cal) * j;
+  lambda = Weight.Decay * nE / ((1 - Weight.Decay) * nW);
+  objective = function(E, W) { sum(E^2) + lambda * sum(unlist(W)^2) };
   # --------------------------------------------------------------------
 
   # Declaring the training-specific matrices ---------------------------
@@ -55,7 +62,7 @@ ANnetTraining = function(trainingAttempts, id, X, Ot,
     Ff = fFeedforward(X,splitFactor,ActFun,a,b,W,B);
     Eo = fOutputError(Ff,Ot);
     RMSE[,epoch] = c(rmse(Eo$cal), rmse(Eo$val), rmse(Eo$tst));
-    RMSEo = RMSE[1,epoch];
+    Fo = objective(Eo$cal, W);
 
     # Generalisation and best results check ------------------------
     if (epoch == 1 || RMSE[crit,epoch] < critBest) {
@@ -74,15 +81,15 @@ ANnetTraining = function(trainingAttempts, id, X, Ot,
       if (trFunApt == "Adaptive") {
         trFun = if (u > 1000.) "Steepest-Descent" else "Levenberg-Marquardt";
       }
-      deltaW = tryCatch(fBackpropagation(X,Ff,trFun,u,Eo,W,B),
+      deltaW = tryCatch(fBackpropagation(X,Ff,trFun,u,Eo,W,B,lambda),
                         error = function(e) NULL);
       if (is.null(deltaW)) {
         u = u*100.;
       } else {
         Wtr  = mapply("+", W, deltaW, SIMPLIFY=FALSE);
         Fftr = fFeedforward(X,splitFactor,ActFun,a,b,Wtr,B);
-        RMSEotr = rmse(fOutputError(Fftr, Ot)$cal);
-        if (!is.finite(RMSEotr) || RMSEotr > RMSEo) {
+        Ftr  = objective(fOutputError(Fftr, Ot)$cal, Wtr);
+        if (!is.finite(Ftr) || Ftr > Fo) {
           u = u*10.;
         } else {
           W = Wtr;
@@ -125,7 +132,7 @@ ANnetTraining = function(trainingAttempts, id, X, Ot,
   }
   TrainingRes = list(epoch=epochBest, RMSEepoch=RMSEepoch,
                      MAE=metric(fMAE), MBE=metric(fMBE), R=metric(fR),
-                     R2=metric(fR2), NSE=metric(fNSE), PBIAS=metric(fPBIAS),
+                     R2=metric(fR2), NSE=metric(fNSE), KGE=metric(fKGE), PBIAS=metric(fPBIAS),
                      RMSE=metric(fRMSE));
   # ====================================================================
 
@@ -139,7 +146,8 @@ ANnetTraining = function(trainingAttempts, id, X, Ot,
                              CrossValidation=cvType,
                              ActFunctionName=ActFun,
                              ActFunctionPrmA=a, ActFunctionPrmB=b,
-                             BiasFactor=Bias.Factor),
+                             BiasFactor=Bias.Factor,
+                             WeightDecay=Weight.Decay),
     DataNormalisation=list(NormalisationCheck=NormData,
                            NormalisationMethod=NormMethod,
                            InputStatistics=Xstat, TargetStatistics=Otstat),

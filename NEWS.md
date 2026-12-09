@@ -1,3 +1,9 @@
+# ANnet (development version)
+
+- `fPlotRMSE()` draws the mean RMSE per dataset as a line over the range band, on a logarithmic axis by default (`Log.Scale`).
+- `fPlotErrorHistogram()` chooses the number of bins from the number of points instead of a fixed 64.
+- README documents the plot functions with example figures, and `examples/` holds a worked rainfall-runoff forecasting notebook.
+
 # ANnet 1.2.0
 
 ## New features

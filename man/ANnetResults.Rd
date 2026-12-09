@@ -40,7 +40,8 @@ fPlotRMSE(
   Save.To.File = FALSE,
   Plot.Name = "Plots-ANnet-RMSE",
   Plot.Width = 800,
-  Plot.Height = 600
+  Plot.Height = 600,
+  Log.Scale = TRUE
 )
 }
 \arguments{
@@ -51,6 +52,8 @@ fPlotRMSE(
 \item{Plot.Name}{file name prefix.}
 
 \item{Plot.Width, Plot.Height}{PNG size in pixels.}
+
+\item{Log.Scale}{\code{fPlotRMSE} only: logarithmic RMSE axis (default \code{TRUE}).}
 }
 \value{
 \code{NULL}, invisibly.
@@ -63,5 +66,6 @@ test, overall): \code{fPlotScatter} simulated against observed values,
 \code{fPlotPattern} the series of observed and simulated values,
 \code{fPlotErrorHistogram} the histogram of simulated minus observed values,
 and \code{fPlotRMSE} the evolution of the normalised RMSE over the training
-epochs (range over the cross-validation networks).
+epochs (mean as a line, range over the cross-validation networks as a
+band; each network stops at its own best epoch).
 }

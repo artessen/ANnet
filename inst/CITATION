@@ -4,7 +4,8 @@ bibentry(
   author  = person("Arthur", "Hrast Essenfelder"),
   year    = "2026",
   note    = "R package version 1.2.0",
-  url     = "https://github.com/artessen/ANnet"
+  url     = "https://github.com/artessen/ANnet",
+  doi     = "10.5281/zenodo.25011111"
 )
 bibentry(
   bibtype = "PhdThesis",

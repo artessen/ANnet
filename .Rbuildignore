@@ -5,3 +5,5 @@
 ^\.Rproj\.user$
 ^\.zenodo\.json$
 ^CITATION\.cff$
+^tools$
+^examples$

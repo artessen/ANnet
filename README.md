@@ -40,7 +40,7 @@ net$ens1$net1@TrainingResults$NSE                    # rows: Training, Validatio
 sim = fANnetSim(net, d$Input)                        # simulate with new data
 ```
 
-A NARX example with an ensemble, a closed-loop multi-step forecast and permutation importance is in [`inst/examples/example_NARX.R`](inst/examples/example_NARX.R). See `?ANnet` for every argument.
+A complete worked example, from data to forecasts, is the [rainfall-runoff notebook](examples/rainfall-runoff/rainfall_runoff.md). Shorter scripts are in [`inst/examples/`](inst/examples/). See `?ANnet` for every argument.
 
 ## Main functions
 
@@ -52,6 +52,40 @@ A NARX example with an ensemble, a closed-loop multi-step forecast and permutati
 | `fANnetImportance()`, `fPlotImportance()` | Permutation feature importance |
 | `fR()`, `fR2()`, `fNSE()`, `fKGE()`, `fPBIAS()`, `fRMSE()`, `fMAE()`, `fMBE()` | Efficiency criteria |
 | `fWriteResults()`, `fPlotScatter()`, `fPlotPattern()`, `fPlotErrorHistogram()`, `fPlotRMSE()` | Reporting |
+
+## Plots
+
+All plot functions take the list returned by `ANnet()`, draw one figure per ensemble member and per output, and write PNG files to the working directory when `Save.To.File = TRUE`. Within an ensemble member, results are summarised over its cross-validation networks (mean, minimum and maximum of the outputs). `ANnet(..., Plot.Results = TRUE)` draws the first four after training. The figures below come from a NARX model on the synthetic time series of `ANnetSyntheticData("timeseries")` and are produced by [`tools/make-readme-figures.R`](tools/make-readme-figures.R).
+
+### `fPlotScatter()`: simulated against observed
+
+One panel per dataset (training, validation, test) plus all data together. The red line is the 1:1 line and the dashed line is the linear regression of simulated on observed values, so a gap between the two shows a systematic bias or a compressed range (typically under-predicted peaks).
+
+![Scatter plot](man/figures/plot-scatter.png)
+
+### `fPlotPattern()`: observed and simulated series
+
+Observed values (red points) and the mean simulated values (dashed line) in pattern order, with the range over the cross-validation networks as a grey band. With the default sequential split, the panels are contiguous periods, which makes it easy to see where in time the model fails (e.g. on peaks or recessions).
+
+![Pattern plot](man/figures/plot-pattern.png)
+
+### `fPlotErrorHistogram()`: error distribution
+
+Histogram of the errors (simulated minus observed) per dataset. A distribution centred on zero and similar across datasets indicates no bias and no over-fitting; a shift shows bias, and a long tail shows a few large errors, which in hydrology are usually the peaks.
+
+![Error histogram](man/figures/plot-errorhist.png)
+
+### `fPlotRMSE()`: training evolution
+
+Normalised RMSE per epoch for the training, validation and test sets: the mean as a line and the range over the cross-validation networks as a band, on a logarithmic axis by default. Each network stops at its own best epoch, chosen on the validation curve. A validation curve that rises while the training curve keeps falling is the signature of over-fitting that early stopping prevents.
+
+![RMSE evolution](man/figures/plot-rmse.png)
+
+### `fPlotImportance()`: permutation importance
+
+Mean permutation importance of each input over the networks of the ensemble, with the range as error bars, from `fANnetImportance()`. In this example a pure noise input was added to the two informative inputs and is correctly found to be irrelevant.
+
+![Permutation importance](man/figures/plot-importance.png)
 
 ## Structure of the result
 

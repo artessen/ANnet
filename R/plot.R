@@ -48,12 +48,14 @@ fDraw = function(Plst, Save.To.File, Pname, Plot.Width, Plot.Height) {
 #' `fPlotPattern` the series of observed and simulated values,
 #' `fPlotErrorHistogram` the histogram of simulated minus observed values,
 #' and `fPlotRMSE` the evolution of the normalised RMSE over the training
-#' epochs (range over the cross-validation networks).
+#' epochs (mean as a line, range over the cross-validation networks as a
+#' band; each network stops at its own best epoch).
 #'
 #' @param ANnet list returned by [ANnet()].
 #' @param Save.To.File if `TRUE`, writes PNG files to the working directory.
 #' @param Plot.Name file name prefix.
 #' @param Plot.Width,Plot.Height PNG size in pixels.
+#' @param Log.Scale `fPlotRMSE` only: logarithmic RMSE axis (default `TRUE`).
 #' @return `NULL`, invisibly.
 #' @name ANnetResults
 NULL
@@ -135,7 +137,8 @@ fPlotErrorHistogram = function(ANnet, Save.To.File = FALSE, Plot.Name = 'Plots-A
     for (m in seq_len(NCOL(slot(net[[1]], "Database")$Target))) {
       Plst = fPanels(fPlotData(net, m), function(df) {
         ggplot(df, aes(x=.data$MeanOut - .data$Target)) +
-          geom_histogram(bins=64, fill="grey85", colour="black", linewidth=0.2) +
+          geom_histogram(bins=min(50, max(8, ceiling(1.5*sqrt(NROW(df))))),
+                         fill="grey85", colour="black", linewidth=0.2) +
           labs(x="Error (simulated - observed)", y="Frequency")
       });
       fDraw(Plst, Save.To.File, paste0(Plot.Name,'-Ensemble-',nNet,'-Output-',m,'.png'),
@@ -148,7 +151,7 @@ fPlotErrorHistogram = function(ANnet, Save.To.File = FALSE, Plot.Name = 'Plots-A
 #' @rdname ANnetResults
 #' @export
 fPlotRMSE = function(ANnet, Save.To.File = FALSE, Plot.Name = 'Plots-ANnet-RMSE',
-                     Plot.Width = 800, Plot.Height = 600) {
+                     Plot.Width = 800, Plot.Height = 600, Log.Scale = TRUE) {
   for (nNet in seq_along(ANnet)) {
     net = ANnet[[nNet]];
     df = do.call(rbind, lapply(seq_along(net), function(i) {
@@ -158,12 +161,15 @@ fPlotRMSE = function(ANnet, Save.To.File = FALSE, Plot.Name = 'Plots-ANnet-RMSE'
                  RMSE=as.vector(R))
     }));
     df = df[!is.na(df$RMSE),,drop=FALSE];
-    agg = stats::aggregate(RMSE ~ Epoch + Dataset, df, function(x) c(min=min(x), max=max(x)));
-    agg = data.frame(agg[,1:2], Min=agg$RMSE[,"min"], Max=agg$RMSE[,"max"]);
+    agg = stats::aggregate(RMSE ~ Epoch + Dataset, df,
+                           function(x) c(min=min(x), mean=mean(x), max=max(x)));
+    agg = data.frame(agg[,1:2], Min=agg$RMSE[,"min"], Mean=agg$RMSE[,"mean"], Max=agg$RMSE[,"max"]);
     Pobj = ggplot(agg, aes(x=.data$Epoch, fill=.data$Dataset, colour=.data$Dataset)) +
-      geom_ribbon(aes(ymin=.data$Min, ymax=.data$Max), alpha=0.2, linewidth=0.2) +
+      geom_ribbon(aes(ymin=.data$Min, ymax=.data$Max), alpha=0.2, colour=NA) +
+      geom_line(aes(y=.data$Mean), linewidth=0.6) +
       theme_bw() + theme(text=element_text(size=14)) +
-      labs(x="Training epoch", y="RMSE (normalised)");
+      labs(x="Training epoch", y=if (Log.Scale) "RMSE (normalised, log scale)" else "RMSE (normalised)");
+    if (Log.Scale) { Pobj = Pobj + scale_y_log10(); }
     if (Save.To.File) { png(paste0(Plot.Name,'-Ensemble-',nNet,'.png'), width=Plot.Width, height=Plot.Height); }
     print(Pobj);
     if (Save.To.File) { dev.off(); }

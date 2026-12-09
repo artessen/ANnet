@@ -1,7 +1,7 @@
 Package: ANnet
 Type: Package
 Title: Multilayer Perceptron Neural Networks for Hydrological and Environmental Modelling
-Version: 1.2.0
+Version: 1.2.0.9000
 Authors@R: person("Arthur", "Hrast Essenfelder", role = c("aut", "cre"), email = "38455491+artessen@users.noreply.github.com")
 Description: A from-scratch implementation of feed-forward multilayer perceptron (MLP) neural networks trained by back-propagation with the Levenberg-Marquardt or Steepest-Descent algorithms, with validation-based early stopping, multiple training attempts, cross-validation schemes and ensembles. Supports input-output (IO, optionally with delayed inputs), non-linear autoregressive (NAR) and non-linear autoregressive with exogenous inputs (NARX) model types, with lead times for forecasting. Originally developed for streamflow forecasting in the PhD thesis "Climate Change and Watershed Planning: Understanding the Related Impacts and Risks" (Ca' Foscari University of Venice, 2017).
 License: GPL (>= 3)

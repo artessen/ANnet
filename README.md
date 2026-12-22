@@ -119,6 +119,10 @@ Version 1.1.0 is a corrected and packaged version of the 2019 code, which had ev
 citation("ANnet")
 ```
 
+## Acknowledgements
+
+The development of `ANnet` was assisted by Claude (Anthropic), see [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md).
+
 ## Licence
 
 GPL (>= 3). See [LICENSE.md](LICENSE.md).
